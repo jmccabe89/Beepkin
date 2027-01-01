@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Evolution &amp; Rig Playground — SPECIMEN_LAB_DEV</title>
+    <style>
+      :root {
+        --bg: #091116;
+        --panel: #0f1b24;
+        --cyan: #24b0ec;
+        --red: #e0242a;
+        --amber: #f7a61c;
+        --slate: #94a3b8;
+        --white: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(rgba(36, 176, 236, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(36, 176, 236, 0.05) 1px, transparent 1px);
+        background-size: 28px 28px;
+        color: var(--white);
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        padding: 16px;
+      }
+      header {
+        max-width: 1120px;
+        margin: 0 auto 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      button {
+        background: var(--panel);
+        color: var(--white);
+        border: 1px solid rgba(36, 176, 236, 0.35);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      }
+      button:hover {
+        border-color: var(--cyan);
+      }
+      button:active {
+        transform: scale(0.96);
+      }
+      button.active {
+        background: var(--cyan);
+        color: #061017;
+        border-color: var(--cyan);
+      }
+      .skel-panel {
+        max-width: 1120px;
+        margin: 0 auto;
+        background: rgba(15, 27, 36, 0.92);
+        border: 1px solid rgba(36, 176, 236, 0.3);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .skel-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        margin-bottom: 14px;
+        padding: 8px 12px;
+        background: rgba(9, 17, 22, 0.55);
+        border: 1px solid rgba(36, 176, 236, 0.18);
+        border-radius: 12px;
+      }
+      .dna-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .dna-label {
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--amber);
+        margin-right: 4px;
+      }
+      .skel-strips {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .skel-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        background: rgba(9, 17, 22, 0.65);
+        border: 1px solid rgba(36, 176, 236, 0.2);
+        border-radius: 14px;
+        padding: 10px;
+      }
+      @media (max-width: 720px) {
+        .skel-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+      .skel-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .skel-stage canvas {
+        width: 100%;
+        max-width: 240px;
+        aspect-ratio: 1 / 1;
+        display: block;
+        cursor: pointer;
+      }
+      .skel-label {
+        margin-top: 4px;
+        font-size: 0.72rem;
+        color: var(--slate);
+        text-align: center;
+      }
+      .skel-label strong {
+        color: var(--white);
+      }
+      .dna-pill {
+        display: inline-block;
+        margin-top: 3px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        background: rgba(36, 176, 236, 0.14);
+        border: 1px solid rgba(36, 176, 236, 0.35);
+        color: var(--white);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SPECIMEN_LAB_DEV · T1 → T2 → T3 Evolution Playground</h1>
+      <div class="toolbar">
+        <button id="btn-random-path">Random Path</button>
+        <button id="btn-skel-debug">Debug Nodes &amp; Grid</button>
+        <button data-mood="idle" class="active">Idle</button>
+        <button data-mood="happy">Happy</button>
+        <button data-mood="surprised">Surprised</button>
+        <button data-mood="wired">Wired</button>
+        <button data-mood="cryo">Cryo-Sleep</button>
+      </div>
+    </header>
+    <section class="skel-panel">
+      <div class="skel-controls">
+        <div class="dna-group">
+          <span class="dna-label">T2 DNA:</span>
+          <button data-t2-dna="">None</button>
+          <button data-t2-dna="sugar">Sugar</button>
+          <button data-t2-dna="protein">Protein</button>
+          <button data-t2-dna="fresh" class="active">Fresh</button>
+          <button data-t2-dna="synth">Synth</button>
+        </div>
+        <div class="dna-group">
+          <span class="dna-label">T3 DNA:</span>
+          <button data-t3-dna="">None</button>
+          <button data-t3-dna="sugar">Sugar</button>
+          <button data-t3-dna="protein" class="active">Protein</button>
+          <button data-t3-dna="fresh">Fresh</button>
+          <button data-t3-dna="synth">Synth</button>
+        </div>
+      </div>
+      <div class="skel-strips" id="skel-grid"></div>
+    </section>
+    <script type="module" src="/src/rig-test.js"></script>
+  </body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8-Bit Procedural Pet QA — SPECIMEN_LAB_DEV</title>
+    <style>
+      :root {
+        --bg: #091116;
+        --panel: #0f1b24;
+        --cyan: #24b0ec;
+        --amber: #f7a61c;
+        --slate: #94a3b8;
+        --white: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(rgba(36, 176, 236, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(36, 176, 236, 0.05) 1px, transparent 1px);
+        background-size: 28px 28px;
+        color: var(--white);
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        padding: 16px;
+      }
+      header {
+        max-width: 1120px;
+        margin: 0 auto 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      input[type='text'] {
+        background: var(--panel);
+        color: var(--white);
+        border: 1px solid rgba(36, 176, 236, 0.4);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-family: monospace;
+        font-size: 0.8rem;
+        width: 160px;
+      }
+      button {
+        background: var(--panel);
+        color: var(--white);
+        border: 1px solid rgba(36, 176, 236, 0.35);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      button.active {
+        background: var(--cyan);
+        color: #061017;
+        border-color: var(--cyan);
+      }
+      canvas {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        display: block;
+      }
+      .evo-panel {
+        max-width: 1120px;
+        margin: 0 auto 16px;
+        background: rgba(15, 27, 36, 0.92);
+        border: 1px solid rgba(36, 176, 236, 0.35);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .evo-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .evo-title {
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+      .dna-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .dna-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .dna-label {
+        font-family: Montserrat, system-ui, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--amber);
+      }
+      .evo-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 700px) {
+        .evo-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+      .evo-stage {
+        background: rgba(9, 17, 22, 0.7);
+        border: 1px solid rgba(36, 176, 236, 0.22);
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .evo-stage canvas {
+        width: 192px;
+        height: 192px;
+        border-radius: 8px;
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(36, 176, 236, 0.18);
+      }
+      @media (max-width: 700px) {
+        .compare-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .compare-stage {
+        background: rgba(9, 17, 22, 0.7);
+        border: 1px solid rgba(36, 176, 236, 0.22);
+        border-radius: 12px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .compare-stage canvas {
+        width: 168px;
+        height: 168px;
+        border-radius: 8px;
+      }
+      .grid {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 900px) {
+        .compare-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(36, 176, 236, 0.18);
+      }
+      @media (max-width: 700px) {
+        .compare-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .compare-stage {
+        background: rgba(9, 17, 22, 0.7);
+        border: 1px solid rgba(36, 176, 236, 0.22);
+        border-radius: 12px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .compare-stage canvas {
+        width: 168px;
+        height: 168px;
+        border-radius: 8px;
+      }
+      .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .cell {
+        background: rgba(15, 27, 36, 0.88);
+        border: 1px solid rgba(36, 176, 236, 0.22);
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      .cell.selected {
+        border-color: var(--amber);
+      }
+      .cell canvas {
+        width: 168px;
+        height: 168px;
+        border-radius: 8px;
+      }
+      .meta {
+        margin-top: 6px;
+        font-size: 0.68rem;
+        color: var(--slate);
+        text-align: center;
+        line-height: 1.35;
+      }
+      .meta strong {
+        color: var(--white);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SPECIMEN_LAB_DEV · 8-Bit Procedural Pixel Pet QA</h1>
+      <div class="toolbar">
+        <input type="text" id="barcode-input" placeholder="12/13-digit barcode" value="765457744650" />
+        <button id="btn-seed">Seed Barcode</button>
+        <button id="btn-reroll">Reroll 16 Random</button>
+        <button data-res="16">16×16</button>
+        <button data-res="32" class="active">32×32</button>
+        <button data-mode="color" class="active">8-Bit Color</button>
+        <button data-mode="lcd">Retro LCD</button>
+        <button data-mode="classic_lcd">Classic LCD</button>
+        <button id="btn-grid">Show Pixel Grid</button>
+        <button id="btn-anim" class="active">Animate</button>
+      </div>
+    </header>
+
+    <section class="evo-panel">
+      <div class="evo-top">
+        <div class="evo-title" id="evo-header">Selected Specimen · T1 → T2 → T3 Evolution Strip</div>
+        <div class="meta" id="evo-readout"></div>
+      </div>
+      <div class="dna-controls">
+        <div class="dna-group">
+          <span class="dna-label">T2 DNA:</span>
+          <button data-t2="">None</button>
+          <button data-t2="sugar">Sugar</button>
+          <button data-t2="protein">Protein</button>
+          <button data-t2="fresh" class="active">Fresh</button>
+          <button data-t2="synth">Synth</button>
+        </div>
+        <div class="dna-group">
+          <span class="dna-label">T3 DNA:</span>
+          <button data-t3="">None</button>
+          <button data-t3="sugar">Sugar</button>
+          <button data-t3="protein" class="active">Protein</button>
+          <button data-t3="fresh">Fresh</button>
+          <button data-t3="synth">Synth</button>
+        </div>
+      </div>
+      <div class="evo-strip" id="evo-strip"></div>
+      <div class="evo-title" style="margin-top:14px;font-size:0.74rem;color:var(--cyan)">DNA Compare Row · Same Specimen as 4 Pure T3 Adults</div>
+      <div class="compare-row" id="compare-row"></div>
+      <div class="evo-title" style="margin-top:14px;font-size:0.74rem;color:var(--amber)">8-Archetype Silhouette Strip · Same Seed Across All 8 Shapes</div>
+      <div class="compare-row" id="arch-strip"></div>
+    </section>
+
+    <main class="grid" id="grid"></main>
+    <script type="module" src="/src/pixelPet/pixel-test.js"></script>
+  </body>
+</html>

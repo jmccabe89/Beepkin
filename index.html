@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>SPECIMEN_LAB_DEV · Virtual Lab Specimen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pixelify+Sans:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-cream: #fff6e5;
+        --bg-dot: #f0e0c8;
+        --paper-white: #fffdf9;
+        --ink-plum: #4a344d;
+        --ink-muted: #7e6582;
+
+        --feed-bg: #ffd3b6;
+        --feed-bevel: #fff0e5;
+        --feed-accent: #e07a5f;
+
+        --drink-bg: #cbebff;
+        --drink-bevel: #eff9ff;
+        --drink-accent: #4da6e0;
+
+        --play-bg: #e6d5ff;
+        --play-bevel: #f6f0ff;
+        --play-accent: #8e63c9;
+
+        --care-bg: #c9f2df;
+        --care-bevel: #ebfcf4;
+        --care-accent: #3ea87a;
+
+        --scan-pink: #ffa8c2;
+        --scan-bevel: #ffd1df;
+        --honey-gold: #ffd166;
+
+        --dna-sugar: #ffc04d;
+        --dna-protein: #ff7a85;
+        --dna-fresh: #6be0b5;
+        --dna-synth: #6ecbf5;
+
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100dvh;
+        background-color: var(--bg-cream);
+        background-image: radial-gradient(var(--bg-dot) 1.75px, transparent 1.75px);
+        background-size: 16px 16px;
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        overflow-x: hidden;
+      }
+
+      .pixel-badge-font {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 480px;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0 auto;
+        padding: calc(10px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        gap: 12px;
+      }
+
+      /* Top Handheld Bar */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .day-pill {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 5px 8px;
+        background: var(--play-bg);
+        color: var(--ink-plum);
+        border: 2px solid var(--ink-plum);
+        border-radius: 6px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        white-space: nowrap;
+      }
+
+      .specimen-label {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .specimen-label-btn {
+        appearance: none;
+        background: transparent;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        padding: 3px 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+        max-width: 236px;
+        cursor: pointer;
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .specimen-label-btn:disabled {
+        cursor: default;
+      }
+
+      .specimen-label-btn .label-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .specimen-label-btn:not(:disabled):hover {
+        background: rgba(255, 253, 249, 0.7);
+        border-color: var(--ink-plum);
+      }
+
+      .keepsake-name-btn {
+        appearance: none;
+        background: transparent;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        padding: 2px 6px;
+        margin: -2px -6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        max-width: 100%;
+      }
+
+      #rename-input,
+      #info-evo-summary,
+      #info-cooldown-list,
+      #info-wellness-tip,
+      #info-sky-readout,
+      #settings-modal p,
+      .egg-sub {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-weight: 500;
+      }
+
+      .egg-title {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-weight: 600;
+      }
+
+      .keepsake-name-btn:hover {
+        background: var(--bg-cream);
+        border-color: var(--ink-plum);
+      }
+
+      .icon-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .btn-chip {
+        appearance: none;
+        border: 2px solid var(--ink-plum);
+        background: var(--paper-white);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 5px 9px;
+        border-radius: 6px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: transform 0.08s ease;
+      }
+
+      .btn-chip.icon-square {
+        width: 34px;
+        height: 32px;
+        padding: 0;
+      }
+
+      .btn-chip.active {
+        background: var(--honey-gold);
+      }
+
+      .btn-chip:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 var(--ink-plum);
+      }
+
+      /* Cozy Pastel Meadow Screen Bezel (fills middle viewport cleanly) */
+      .hero-stage {
+        flex: 1;
+        min-height: 220px;
+        width: 100%;
+        position: relative;
+        border-radius: 14px;
+        background: #ddf4ff;
+        border: 4px solid var(--ink-plum);
+        box-shadow: 0 5px 0 var(--ink-plum);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding-bottom: 14px;
+        overflow: hidden;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .mood-pill {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 5;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .meadow-chip {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 5;
+        appearance: none;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .meadow-chip.sparkle {
+        background: var(--honey-gold);
+        animation: needBounce 0.9s infinite ease-in-out;
+      }
+
+      .meadow-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background-color: var(--bg-cream);
+        background-image: radial-gradient(var(--bg-dot) 1.75px, transparent 1.75px);
+        background-size: 16px 16px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .meadow-stage {
+        flex: 1;
+        min-height: 280px;
+        width: 100%;
+        position: relative;
+        border-radius: 14px;
+        background: #ddf4ff;
+        border: 4px solid var(--ink-plum);
+        box-shadow: 0 5px 0 var(--ink-plum);
+        overflow: hidden;
+        touch-action: pan-y;
+        cursor: grab;
+        user-select: none;
+      }
+
+      .meadow-stage:active {
+        cursor: grabbing;
+      }
+
+      .meadow-stage canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .meadow-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 5;
+        appearance: none;
+        background: rgba(255, 253, 249, 0.85);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .meadow-nav-btn.left { left: 8px; }
+      .meadow-nav-btn.right { right: 8px; }
+
+      .hero-stage.evolve-flash {
+        animation: morphBurst 0.8s ease-out;
+      }
+
+      @keyframes morphBurst {
+        0% {
+          box-shadow: 0 5px 0 var(--ink-plum), 0 0 0 0 var(--honey-gold);
+          transform: scale(1);
+        }
+        45% {
+          box-shadow: 0 5px 0 var(--ink-plum), 0 0 0 8px var(--honey-gold);
+          transform: scale(1.02);
+        }
+        100% {
+          box-shadow: 0 5px 0 var(--ink-plum);
+          transform: scale(1);
+        }
+      }
+
+      #habitat-canvas {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        z-index: 1;
+      }
+
+      #pet-canvas {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        z-index: 2;
+      }
+
+      /* Stepped-pixel cloud SVG thought bubble overlay */
+      .thought-bubble {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 72px;
+        height: 66px;
+        z-index: 5;
+        pointer-events: none;
+        animation: bubbleBob 1.8s ease-in-out infinite;
+      }
+
+      .thought-bubble.flip-left #thought-bubble-shell {
+        transform: scaleX(-1);
+        transform-origin: 16px 15px;
+      }
+
+      @keyframes bubbleBob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+
+      .stage-status-chip {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 4;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        text-align: center;
+        white-space: nowrap;
+        max-width: 92%;
+      }
+
+      /* Floating XP Feedback inside Meadow Window */
+      .floating-xp {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 6;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        background: var(--honey-gold);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 4px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+        pointer-events: none;
+        animation: floatUpFade 1.5s ease-out forwards;
+      }
+
+      .floating-xp.cap {
+        background: var(--paper-white);
+        color: var(--ink-muted);
+      }
+
+      @keyframes floatUpFade {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 6px);
+        }
+        15% {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -10px);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -18px);
+        }
+      }
+
+      /* Slim Morph Progress Bar */
+      .morph-bar-wrap {
+        flex-shrink: 0;
+        background: var(--paper-white);
+        border: 3px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 3px 3px 0 var(--ink-plum);
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .morph-bar-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-plum);
+      }
+
+      .morph-bar-sub {
+        color: var(--ink-muted);
+      }
+
+      .morph-track {
+        height: 10px;
+        border-radius: 5px;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        overflow: hidden;
+      }
+
+      .morph-fill {
+        height: 100%;
+        transition: width 0.35s ease, background-color 0.3s ease;
+      }
+
+      .btn-morph-ready {
+        appearance: none;
+        width: 100%;
+        border: 3px solid var(--ink-plum);
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: linear-gradient(90deg, var(--honey-gold) 0%, var(--scan-pink) 100%);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 0 var(--ink-plum);
+        animation: morphBounce 1.1s infinite ease-in-out;
+      }
+
+      @keyframes morphBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2px); }
+      }
+
+      /* Non-blocking auto-fading mini toast (zero layout shift, no OK button) */
+      .mini-toast {
+        position: absolute;
+        bottom: 42px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 16;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        white-space: nowrap;
+        max-width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+      }
+
+      .mini-toast.error {
+        background: #fff2cc;
+      }
+
+      /* 4 Chunky Tactile Keycaps */
+      .action-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .action-btn {
+        position: relative;
+        appearance: none;
+        border: 3px solid var(--ink-plum);
+        border-radius: 12px;
+        padding: 8px 4px 7px;
+        color: var(--ink-plum);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+        box-shadow: 0 4px 0 var(--ink-plum);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+
+      .action-btn[data-slot='feed'] {
+        background: var(--feed-bg);
+        box-shadow: inset 0 3px 0 var(--feed-bevel), 0 4px 0 var(--ink-plum);
+      }
+      .action-btn[data-slot='drink'] {
+        background: var(--drink-bg);
+        box-shadow: inset 0 3px 0 var(--drink-bevel), 0 4px 0 var(--ink-plum);
+      }
+      .action-btn[data-slot='play'] {
+        background: var(--play-bg);
+        box-shadow: inset 0 3px 0 var(--play-bevel), 0 4px 0 var(--ink-plum);
+      }
+      .action-btn[data-slot='care'] {
+        background: var(--care-bg);
+        box-shadow: inset 0 3px 0 var(--care-bevel), 0 4px 0 var(--ink-plum);
+      }
+
+      .action-btn:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--ink-plum);
+      }
+
+      .action-btn.active {
+        outline: 3px solid var(--honey-gold);
+        outline-offset: 1px;
+      }
+
+      .action-btn.need-low {
+        animation: needBounce 1.1s infinite ease-in-out;
+      }
+
+      .action-btn.need-low::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 10px;
+        height: 10px;
+        background: var(--honey-gold);
+        border: 2px solid var(--ink-plum);
+      }
+
+      @keyframes needBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2px); }
+      }
+
+      .action-btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .action-label {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .action-count {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .action-dock {
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      /* Smooth Flow-Docked Tray (0fr -> 1fr slide between morph bar and action row) */
+      .tray-slide-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        margin-bottom: 0;
+        pointer-events: none;
+        transition:
+          grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 180ms ease,
+          margin-bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .tray-slide-wrap.open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        margin-bottom: 10px;
+        pointer-events: auto;
+      }
+
+      .tray-slide-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .tray-drawer {
+        background: var(--paper-white);
+        border: 3px solid var(--ink-plum);
+        border-radius: 12px;
+        box-shadow: 3px 3px 0 var(--ink-plum);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow-y: visible;
+      }
+
+      @media (max-height: 670px) {
+        .tray-drawer {
+          max-height: 44dvh;
+          overflow-y: auto;
+        }
+      }
+
+      .tray-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .tray-title {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        margin: 0;
+      }
+
+      .tray-grid-feed {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .tray-grid-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .tray-tile {
+        position: relative;
+        appearance: none;
+        height: 64px;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 9px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 3px 4px;
+        color: var(--ink-plum);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        overflow: hidden;
+      }
+
+      .tray-grid-row .tray-tile {
+        height: 70px;
+      }
+
+      .tray-tile:active:not(:disabled) {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 var(--ink-plum);
+      }
+
+      .tray-tile.empty {
+        background: #fffaf0;
+        border-style: dashed;
+        border-color: #c8b6cb;
+        box-shadow: none;
+        cursor: default;
+        justify-content: center;
+      }
+
+      .tray-tile.highlight {
+        background: #fff2b2;
+        border-color: #e07a5f;
+        box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.85), 2px 2px 0 var(--ink-plum);
+        animation: tilePop 0.4s ease;
+      }
+
+      @keyframes tilePop {
+        0% { transform: scale(0.95); }
+        50% { transform: scale(1.04); }
+        100% { transform: scale(1); }
+      }
+
+      .tray-tile-src {
+        align-self: flex-end;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 7px;
+        line-height: 1;
+        padding: 1px 3px;
+        border-radius: 3px;
+        background: var(--paper-white);
+        border: 1px solid var(--ink-plum);
+        color: var(--ink-plum);
+      }
+
+      .tray-tile-name {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.02;
+        text-align: center;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tray-tile-xp {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 7px;
+        line-height: 1;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: var(--care-bg);
+        border: 1px solid var(--ink-plum);
+        color: var(--ink-plum);
+      }
+
+      .tray-free-strip {
+        display: flex;
+        gap: 6px;
+        padding-top: 4px;
+        border-top: 2px dashed #e2d4e6;
+      }
+
+      .tray-free-btn {
+        flex: 1;
+        min-height: 34px;
+        appearance: none;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 4px 8px;
+        color: var(--ink-plum);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        cursor: pointer;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        text-align: left;
+      }
+
+      .tray-free-btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .tray-pool-pill {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        border: 2px solid var(--ink-plum);
+        background: var(--honey-gold);
+        color: var(--ink-plum);
+        white-space: nowrap;
+      }
+
+      .tray-pool-pill.fun {
+        background: var(--play-bg);
+      }
+
+      .tray-play-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+
+      .tray-play-btn {
+        appearance: none;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        border-radius: 9px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 5px 4px;
+        color: var(--ink-plum);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        min-width: 0;
+      }
+
+      .tray-play-btn:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 var(--ink-plum);
+      }
+
+      .tray-play-label {
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .tray-play-best {
+        font-size: 9px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        line-height: 1;
+      }
+
+      .minigame-hud {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        background: rgba(255, 253, 249, 0.94);
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 5px 8px;
+      }
+
+      .minigame-hud-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+        min-width: 0;
+      }
+
+      .minigame-stat-pill {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        background: var(--bg-cream);
+        border: 1.5px solid var(--ink-plum);
+        border-radius: 6px;
+        padding: 2px 6px;
+        white-space: nowrap;
+      }
+
+      .minigame-timer-track {
+        flex: 1;
+        min-width: 48px;
+        height: 10px;
+        background: #ede3f0;
+        border: 2px solid var(--ink-plum);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .minigame-timer-fill {
+        height: 100%;
+        background: #6be0b5;
+        width: 100%;
+        transition: width 0.08s linear;
+      }
+
+      .minigame-round-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .minigame-round-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1.5px solid var(--ink-plum);
+        background: var(--paper-white);
+      }
+
+      .minigame-round-dot.active {
+        background: var(--honey-gold);
+      }
+
+      .minigame-ready-banner {
+        position: absolute;
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 13;
+        background: var(--honey-gold);
+        border: 3px solid var(--ink-plum);
+        border-radius: 12px;
+        box-shadow: 3px 3px 0 var(--ink-plum);
+        padding: 8px 18px;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        pointer-events: none;
+      }
+
+      .locations-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .location-card {
+        appearance: none;
+        background: var(--bg-cream);
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        cursor: pointer;
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        text-align: left;
+      }
+
+      .location-card.active {
+        background: #fff2b2;
+        box-shadow: 0 0 0 2px var(--honey-gold), 2px 2px 0 var(--ink-plum);
+      }
+
+      .location-card canvas {
+        width: 100%;
+        height: 48px;
+        border: 2px solid var(--ink-plum);
+        border-radius: 6px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        display: block;
+      }
+
+      .preview-habitat-bar {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+        z-index: 11;
+        background: rgba(255, 253, 249, 0.94);
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 6px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-plum);
+      }
+
+      .meadow-preview-bar {
+        background: var(--paper-white);
+        border: 3px solid var(--ink-plum);
+        border-radius: 14px;
+        box-shadow: 0 4px 0 var(--ink-plum);
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-plum);
+      }
+
+      .roster-free-banner {
+        background: #fff4cc;
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tray-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .tray-item {
+        width: 100%;
+        appearance: none;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 7px 10px;
+        color: var(--ink-plum);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        text-align: left;
+        cursor: pointer;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+      }
+
+      .tray-item:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .tray-item-name {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .tray-item-sub {
+        font-size: 11px;
+        color: var(--ink-muted);
+        margin: 1px 0 0;
+      }
+
+      .tray-badge {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 3px 6px;
+        border-radius: 5px;
+        border: 2px solid var(--ink-plum);
+        background: var(--care-bg);
+        color: var(--ink-plum);
+        white-space: nowrap;
+      }
+
+      .tray-badge.amber {
+        background: var(--honey-gold);
+      }
+
+      /* Bottom Bubblegum Pink CTA */
+      .bottom-bar {
+        flex-shrink: 0;
+      }
+
+      .btn-primary {
+        appearance: none;
+        width: 100%;
+        border: 3px solid var(--ink-plum);
+        border-radius: 14px;
+        padding: 12px 16px;
+        background: var(--scan-pink);
+        box-shadow: inset 0 3px 0 var(--scan-bevel), 0 5px 0 var(--ink-plum);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+
+      .btn-primary:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 var(--ink-plum);
+      }
+
+      .btn-primary.is-depleted {
+        background: #eae2d8;
+        border-color: #9e87a3;
+        color: var(--ink-muted);
+        box-shadow: inset 0 2px 0 #f7f2ec, 0 2px 0 #9e87a3;
+      }
+
+      .btn-primary.is-depleted:active {
+        transform: translateY(1px);
+        box-shadow: 0 1px 0 #9e87a3;
+      }
+
+      .btn-primary.is-depleted svg {
+        opacity: 0.52;
+      }
+
+      .btn-primary.is-depleted .scan-quota-pill {
+        border-color: #9e87a3;
+        color: var(--ink-muted);
+      }
+
+      .btn-primary.depleted-pulse {
+        animation: bannerShake 0.34s ease;
+      }
+
+      .scan-quota-pill {
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      /* Modals & Drawers (Hard Offset Shadow, Zero Blur) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(74, 52, 77, 0.48);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 50;
+        padding: 12px;
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 430px;
+        max-height: 88dvh;
+        overflow-y: auto;
+        background: var(--paper-white);
+        border: 3px solid var(--ink-plum);
+        border-radius: 14px;
+        box-shadow: 4px 4px 0 var(--ink-plum);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .modal-title {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .camera-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: var(--ink-plum);
+        border: 3px solid var(--ink-plum);
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .camera-box video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .camera-reticle {
+        position: absolute;
+        width: 72%;
+        height: 44%;
+        border: 3px dashed var(--honey-gold);
+        border-radius: 8px;
+        pointer-events: none;
+      }
+
+      .camera-status {
+        font-size: 12px;
+        color: var(--ink-muted);
+        text-align: center;
+        margin: 0;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .text-input,
+      .select-input {
+        width: 100%;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        padding: 9px 10px;
+        color: var(--ink-plum);
+        font-size: 14px;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+      }
+
+      .btn-secondary {
+        appearance: none;
+        width: 100%;
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 9px 12px;
+        background: var(--bg-cream);
+        color: var(--ink-plum);
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* INFO Drawer Meters */
+      .info-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .info-pill {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+      }
+
+      .section-box {
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .section-title {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        margin: 0 0 2px;
+      }
+
+      .stat-bar-row {
+        display: grid;
+        grid-template-columns: 78px 1fr 32px;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .stat-bar-label {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .stat-track {
+        height: 9px;
+        border-radius: 5px;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        overflow: hidden;
+      }
+
+      .stat-fill {
+        height: 100%;
+        transition: width 0.25s ease;
+      }
+
+      .stat-val {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        text-align: right;
+      }
+
+      .btn-chip.sparkle {
+        background: var(--honey-gold);
+        animation: needBounce 0.9s infinite ease-in-out;
+      }
+
+      .egg-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .basket-status-banner {
+        background: #fff4cc;
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 9px 11px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-plum);
+        line-height: 1.35;
+      }
+
+      .basket-status-banner.banner-shake {
+        animation: bannerShake 0.36s ease;
+        background: #ffe0e3;
+      }
+
+      @keyframes bannerShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-5px); }
+        45% { transform: translateX(5px); }
+        70% { transform: translateX(-3px); }
+        85% { transform: translateX(3px); }
+      }
+
+      .btn-chip.hatch-locked {
+        background: #f3e9dd;
+        color: var(--ink-muted);
+        border-color: #9e87a3;
+        box-shadow: 1px 1px 0 #9e87a3;
+        opacity: 0.85;
+      }
+
+      .scan-result-hero {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--bg-cream);
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 12px;
+        padding: 10px;
+      }
+
+      .scan-result-icon-box {
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--paper-white);
+      }
+
+      .scan-egg-banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff4cc;
+        border: 2.5px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 8px 10px;
+      }
+
+      .scan-egg-banner canvas {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .egg-card {
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 10px;
+        box-shadow: 2px 2px 0 var(--ink-plum);
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .egg-canvas {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        background: var(--paper-white);
+        border: 2px solid var(--ink-plum);
+        border-radius: 8px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .egg-meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .egg-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .egg-sub {
+        font-size: 11px;
+        color: var(--ink-muted);
+        margin: 2px 0 0;
+        line-height: 1.3;
+      }
+
+      .egg-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      /* 1 -> 2 -> 3 Evolution Strip */
+      .evo-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        width: 100%;
+      }
+
+      .evo-card {
+        flex: 1;
+        min-width: 0;
+        background: var(--bg-cream);
+        border: 2px solid var(--ink-plum);
+        border-radius: 10px;
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .evo-card.current {
+        background: var(--paper-white);
+        border: 3px solid var(--ink-plum);
+        box-shadow: 0 0 0 2px var(--honey-gold);
+      }
+
+      .evo-card.locked {
+        opacity: 0.78;
+        background: var(--paper-white);
+        border-style: dashed;
+      }
+
+      .evo-card-head {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ink-plum);
+        line-height: 1;
+      }
+
+      .evo-card-canvas {
+        width: 64px;
+        height: 64px;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        display: block;
+      }
+
+      .evo-card-mystery {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-cream);
+        border: 2px dashed var(--ink-plum);
+        border-radius: 8px;
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ink-plum);
+      }
+
+      .evo-card-foot {
+        font-family: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: var(--ink-plum);
+        background: var(--paper-white);
+        border: 1.5px solid var(--ink-plum);
+        border-radius: 5px;
+        padding: 2px 4px;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .evo-arrow {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Top Handheld Bar -->
+      <header class="top-bar">
+        <button id="btn-basket-open" class="btn-chip" type="button" aria-label="Egg Basket">
+          <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- y=0..1 -->
+            <rect x="5" y="0" width="2" height="1" fill="#4A344D"/>
+            <rect x="4" y="1" width="1" height="1" fill="#4A344D"/>
+            <rect x="5" y="1" width="2" height="1" fill="#FFE4A3"/>
+            <rect x="7" y="1" width="1" height="1" fill="#4A344D"/>
+            <!-- y=2..3 -->
+            <rect x="3" y="2" width="1" height="2" fill="#4A344D"/>
+            <rect x="4" y="2" width="1" height="2" fill="#FFFDF9"/>
+            <rect x="5" y="2" width="3" height="1" fill="#FFE4A3"/>
+            <rect x="5" y="3" width="2" height="1" fill="#FFE4A3"/>
+            <rect x="7" y="3" width="1" height="1" fill="#F2B86B"/>
+            <rect x="8" y="2" width="1" height="2" fill="#4A344D"/>
+            <!-- y=4..5 -->
+            <rect x="2" y="4" width="1" height="2" fill="#4A344D"/>
+            <rect x="3" y="4" width="3" height="2" fill="#FFE4A3"/>
+            <rect x="6" y="4" width="2" height="2" fill="#FF85A8"/>
+            <rect x="8" y="4" width="1" height="2" fill="#F2B86B"/>
+            <rect x="9" y="4" width="1" height="2" fill="#4A344D"/>
+            <!-- y=6..7 -->
+            <rect x="1" y="6" width="1" height="3" fill="#4A344D"/>
+            <rect x="2" y="6" width="1" height="2" fill="#FFE4A3"/>
+            <rect x="3" y="6" width="2" height="2" fill="#6ECBF5"/>
+            <rect x="5" y="6" width="3" height="2" fill="#FFE4A3"/>
+            <rect x="8" y="6" width="2" height="2" fill="#F2B86B"/>
+            <rect x="10" y="6" width="1" height="3" fill="#4A344D"/>
+            <!-- y=8 -->
+            <rect x="2" y="8" width="5" height="1" fill="#FFE4A3"/>
+            <rect x="7" y="8" width="3" height="1" fill="#F2B86B"/>
+            <!-- y=9..11 -->
+            <rect x="2" y="9" width="1" height="1" fill="#4A344D"/>
+            <rect x="3" y="9" width="2" height="1" fill="#FFE4A3"/>
+            <rect x="5" y="9" width="4" height="1" fill="#F2B86B"/>
+            <rect x="9" y="9" width="1" height="1" fill="#4A344D"/>
+            <rect x="3" y="10" width="1" height="1" fill="#4A344D"/>
+            <rect x="4" y="10" width="4" height="1" fill="#F2B86B"/>
+            <rect x="8" y="10" width="1" height="1" fill="#4A344D"/>
+            <rect x="4" y="11" width="4" height="1" fill="#4A344D"/>
+          </svg>
+          <span id="basket-count-text">0/6</span>
+        </button>
+        <button id="specimen-label" class="specimen-label-btn" type="button" disabled aria-label="Rename specimen">
+          <span id="specimen-label-text" class="label-text">AWAITING SCAN</span>
+          <svg id="specimen-pencil" class="hidden" width="14" height="14" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" style="flex-shrink:0;">
+            <rect x="8" y="0" width="3" height="1" fill="#4A344D"/>
+            <rect x="7" y="1" width="1" height="1" fill="#4A344D"/>
+            <rect x="8" y="1" width="3" height="2" fill="#FFA8C2"/>
+            <rect x="11" y="1" width="1" height="3" fill="#4A344D"/>
+            <rect x="6" y="2" width="1" height="1" fill="#4A344D"/>
+            <rect x="7" y="2" width="1" height="1" fill="#FFFDF9"/>
+            <rect x="8" y="3" width="2" height="1" fill="#FFFDF9"/>
+            <rect x="10" y="3" width="1" height="2" fill="#4A344D"/>
+            <rect x="5" y="3" width="1" height="1" fill="#4A344D"/>
+            <rect x="6" y="3" width="2" height="2" fill="#FFD166"/>
+            <rect x="4" y="4" width="1" height="1" fill="#4A344D"/>
+            <rect x="5" y="4" width="3" height="2" fill="#FFD166"/>
+            <rect x="8" y="4" width="2" height="2" fill="#4A344D"/>
+            <rect x="3" y="5" width="1" height="1" fill="#4A344D"/>
+            <rect x="4" y="5" width="3" height="2" fill="#FFD166"/>
+            <rect x="7" y="6" width="2" height="1" fill="#4A344D"/>
+            <rect x="2" y="6" width="1" height="2" fill="#4A344D"/>
+            <rect x="3" y="6" width="2" height="2" fill="#FFE8C2"/>
+            <rect x="5" y="7" width="2" height="1" fill="#4A344D"/>
+            <rect x="1" y="8" width="1" height="2" fill="#4A344D"/>
+            <rect x="2" y="8" width="2" height="1" fill="#FFE8C2"/>
+            <rect x="4" y="8" width="2" height="1" fill="#4A344D"/>
+            <rect x="1" y="10" width="2" height="1" fill="#4A344D"/>
+            <rect x="2" y="9" width="2" height="1" fill="#4A344D"/>
+          </svg>
+        </button>
+        <button id="btn-settings-open" class="btn-chip icon-square" type="button" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="6" y="0" width="3" height="2" fill="#6E5475"/>
+            <rect x="2" y="2" width="2" height="1" fill="#6E5475"/>
+            <rect x="6" y="2" width="3" height="1" fill="#6E5475"/>
+            <rect x="11" y="2" width="2" height="1" fill="#6E5475"/>
+            <rect x="2" y="3" width="11" height="1" fill="#6E5475"/>
+            <rect x="3" y="4" width="9" height="1" fill="#6E5475"/>
+            <rect x="3" y="5" width="3" height="1" fill="#6E5475"/>
+            <rect x="9" y="5" width="3" height="1" fill="#6E5475"/>
+            <rect x="0" y="6" width="5" height="3" fill="#6E5475"/>
+            <rect x="10" y="6" width="5" height="3" fill="#6E5475"/>
+            <rect x="3" y="9" width="3" height="1" fill="#6E5475"/>
+            <rect x="9" y="9" width="3" height="1" fill="#6E5475"/>
+            <rect x="3" y="10" width="9" height="1" fill="#6E5475"/>
+            <rect x="2" y="11" width="11" height="1" fill="#6E5475"/>
+            <rect x="2" y="12" width="2" height="1" fill="#6E5475"/>
+            <rect x="6" y="12" width="3" height="1" fill="#6E5475"/>
+            <rect x="11" y="12" width="2" height="1" fill="#6E5475"/>
+            <rect x="6" y="13" width="3" height="2" fill="#6E5475"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Cozy Meadow Window -->
+      <section id="hero-stage" class="hero-stage" role="button" tabindex="0" aria-label="Specimen Habitat">
+        <canvas id="habitat-canvas" width="90" height="100"></canvas>
+        <span id="mood-pill" class="mood-pill hidden">HAPPY</span>
+        <button id="btn-meadow-chip" class="meadow-chip hidden" type="button">MEADOW · 0</button>
+        <div id="floating-xp" class="floating-xp hidden"></div>
+        <div id="mini-toast" class="mini-toast hidden" role="status"></div>
+        <div id="minigame-hud" class="minigame-hud hidden">
+          <div class="minigame-hud-left">
+            <span id="mg-score-pill" class="minigame-stat-pill">SCORE 0</span>
+            <span id="mg-streak-pill" class="minigame-stat-pill hidden" style="background:var(--honey-gold);">2×</span>
+          </div>
+          <div id="mg-timer-track" class="minigame-timer-track"><div id="mg-timer-fill" class="minigame-timer-fill"></div></div>
+          <div id="mg-round-dots" class="minigame-round-dots hidden">
+            <span class="minigame-round-dot"></span>
+            <span class="minigame-round-dot"></span>
+            <span class="minigame-round-dot"></span>
+          </div>
+          <button id="btn-mg-quit" class="btn-chip" type="button" style="padding:3px 8px;font-size:9.5px;">QUIT</button>
+        </div>
+        <div id="minigame-ready-banner" class="minigame-ready-banner hidden">READY!</div>
+        <svg id="thought-bubble" class="thought-bubble hidden" viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">
+          <g id="thought-bubble-shell">
+            <!-- Fluffy stepped-pixel white cloud + cocoa-plum outline -->
+            <rect x="9" y="1" width="14" height="1" fill="#4A344D" />
+            <rect x="6" y="2" width="3" height="1" fill="#4A344D" />
+            <rect x="23" y="2" width="3" height="1" fill="#4A344D" />
+            <rect x="4" y="3" width="2" height="1" fill="#4A344D" />
+            <rect x="26" y="3" width="2" height="1" fill="#4A344D" />
+            <rect x="3" y="4" width="1" height="2" fill="#4A344D" />
+            <rect x="28" y="4" width="1" height="2" fill="#4A344D" />
+            <rect x="2" y="6" width="1" height="7" fill="#4A344D" />
+            <rect x="29" y="6" width="1" height="7" fill="#4A344D" />
+            <rect x="3" y="13" width="1" height="2" fill="#4A344D" />
+            <rect x="28" y="13" width="1" height="2" fill="#4A344D" />
+            <rect x="4" y="15" width="3" height="1" fill="#4A344D" />
+            <rect x="25" y="15" width="3" height="1" fill="#4A344D" />
+            <rect x="7" y="16" width="18" height="1" fill="#4A344D" />
+            <!-- Cloud white fill -->
+            <rect x="9" y="2" width="14" height="14" fill="#FFFDF9" />
+            <rect x="6" y="3" width="20" height="12" fill="#FFFDF9" />
+            <rect x="4" y="4" width="24" height="10" fill="#FFFDF9" />
+            <rect x="3" y="6" width="26" height="7" fill="#FFFDF9" />
+            <!-- Two tiny separated trail dots drifting toward pet's head -->
+            <rect x="8" y="19" width="4" height="4" fill="#4A344D" />
+            <rect x="9" y="20" width="2" height="2" fill="#FFFDF9" />
+            <rect x="4" y="25" width="3" height="3" fill="#4A344D" />
+            <rect x="5" y="26" width="1" height="1" fill="#FFFDF9" />
+          </g>
+          <!-- Dynamic 16x16 pixel icon slot -->
+          <g id="thought-bubble-icon"></g>
+        </svg>
+        <canvas id="pet-canvas" width="360" height="560"></canvas>
+        <div id="stage-status-chip" class="stage-status-chip">SCAN ANY BARCODE TO HATCH</div>
+        <div id="habitat-preview-bar" class="preview-habitat-bar hidden">
+          <span id="habitat-preview-label" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PREVIEWING</span>
+          <button id="btn-habitat-preview-unlock" class="btn-chip active" type="button" style="padding:3px 8px;">UNLOCK</button>
+          <button id="btn-habitat-preview-keep" class="btn-chip" type="button" style="padding:3px 8px;">KEEP MEADOW</button>
+        </div>
+      </section>
+
+      <!-- Slim Morph / Bond Progress Bar (tap for Pet Info) -->
+      <section id="morph-bar-wrap" class="morph-bar-wrap hidden" role="button" tabindex="0" aria-label="Open Pet Info" title="Pet Info" style="cursor:pointer;">
+        <div class="morph-bar-head">
+          <span id="morph-bar-label">STAGE 1 · 0 / 350 XP</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span id="morph-bar-sub" class="morph-bar-sub hidden"></span>
+            <span id="morph-info-pill" style="display:inline-flex;align-items:center;" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges">
+                <rect x="4" y="0" width="6" height="1" fill="#4A344D"/>
+                <rect x="2" y="1" width="2" height="1" fill="#4A344D"/>
+                <rect x="10" y="1" width="2" height="1" fill="#4A344D"/>
+                <rect x="4" y="1" width="6" height="1" fill="#CBEBFF"/>
+                <rect x="1" y="2" width="1" height="2" fill="#4A344D"/>
+                <rect x="12" y="2" width="1" height="2" fill="#4A344D"/>
+                <rect x="2" y="2" width="10" height="2" fill="#CBEBFF"/>
+                <rect x="0" y="4" width="1" height="6" fill="#4A344D"/>
+                <rect x="13" y="4" width="1" height="6" fill="#4A344D"/>
+                <rect x="1" y="4" width="12" height="6" fill="#CBEBFF"/>
+                <rect x="1" y="10" width="1" height="2" fill="#4A344D"/>
+                <rect x="12" y="10" width="1" height="2" fill="#4A344D"/>
+                <rect x="2" y="10" width="10" height="2" fill="#CBEBFF"/>
+                <rect x="2" y="12" width="2" height="1" fill="#4A344D"/>
+                <rect x="10" y="12" width="2" height="1" fill="#4A344D"/>
+                <rect x="4" y="12" width="6" height="1" fill="#CBEBFF"/>
+                <rect x="4" y="13" width="6" height="1" fill="#4A344D"/>
+                <!-- Bold i dot + 1px gap + 2px stem -->
+                <rect x="6" y="3" width="2" height="2" fill="#4A344D"/>
+                <rect x="6" y="6" width="2" height="5" fill="#4A344D"/>
+              </svg>
+            </span>
+          </span>
+        </div>
+        <div class="morph-track">
+          <div id="morph-bar-fill" class="morph-fill" style="width: 0%; background: #6be0b5;"></div>
+        </div>
+      </section>
+
+      <button id="btn-morph-ready" class="btn-morph-ready hidden" type="button">
+        READY TO MORPH! · TAP TO ADVANCE
+      </button>
+
+      <!-- Action Dock (Flow-Docked Tray + 4 Keycap Buttons) -->
+      <div class="action-dock">
+        <div id="tray-slide-wrap" class="tray-slide-wrap">
+          <div class="tray-slide-inner">
+            <section id="tray-drawer" class="tray-drawer" aria-live="polite">
+              <div class="tray-head">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <h2 id="tray-title" class="tray-title">FEED TRAY</h2>
+                  <span id="tray-pool-pill" class="tray-pool-pill hidden">3/3 XP</span>
+                </div>
+                <button id="btn-tray-close" class="btn-chip" type="button">CLOSE</button>
+              </div>
+              <div id="tray-list" class="tray-list"></div>
+              <div id="tray-free-strip" class="tray-free-strip"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 4 Chunky Tactile Keycap Buttons (Crisp Pixel SVGs) -->
+        <section class="action-row" aria-label="Specimen Care Actions">
+        <button id="btn-tray-feed" class="action-btn" data-slot="feed" type="button">
+          <!-- Pixel Apple -->
+          <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="6" y="1" width="1" height="2" fill="#4A344D" />
+            <rect x="7" y="1" width="2" height="1" fill="#3EA87A" />
+            <rect x="3" y="3" width="6" height="1" fill="#E07A5F" />
+            <rect x="2" y="4" width="8" height="4" fill="#E07A5F" />
+            <rect x="3" y="8" width="6" height="2" fill="#E07A5F" />
+            <rect x="4" y="10" width="4" height="1" fill="#E07A5F" />
+            <rect x="3" y="4" width="2" height="2" fill="#FFF0E5" />
+          </svg>
+          <span class="action-label">FEED</span>
+          <span id="count-feed" class="action-count">0/6</span>
+        </button>
+
+        <button id="btn-tray-drink" class="action-btn" data-slot="drink" type="button">
+          <!-- Pixel Droplet / Cup -->
+          <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="5" y="1" width="2" height="2" fill="#4DA6E0" />
+            <rect x="4" y="3" width="4" height="2" fill="#4DA6E0" />
+            <rect x="3" y="5" width="6" height="4" fill="#4DA6E0" />
+            <rect x="4" y="9" width="4" height="2" fill="#4DA6E0" />
+            <rect x="4" y="5" width="1" height="3" fill="#EFF9FF" />
+          </svg>
+          <span class="action-label">DRINK</span>
+          <span id="count-drink" class="action-count">0/4</span>
+        </button>
+
+        <button id="btn-tray-play" class="action-btn" data-slot="play" type="button">
+          <!-- Pixel Bouncy Ball -->
+          <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="4" y="1" width="4" height="1" fill="#8E63C9" />
+            <rect x="2" y="2" width="1" height="1" fill="#8E63C9" />
+            <rect x="3" y="2" width="2" height="1" fill="#FFFDF9" />
+            <rect x="5" y="2" width="3" height="1" fill="#8E63C9" />
+            <rect x="8" y="2" width="2" height="1" fill="#FFD166" />
+            <rect x="2" y="3" width="1" height="1" fill="#8E63C9" />
+            <rect x="3" y="3" width="1" height="1" fill="#FFFDF9" />
+            <rect x="4" y="3" width="3" height="1" fill="#8E63C9" />
+            <rect x="7" y="3" width="2" height="1" fill="#FFD166" />
+            <rect x="9" y="3" width="1" height="1" fill="#FF8AA8" />
+            <rect x="1" y="4" width="5" height="1" fill="#8E63C9" />
+            <rect x="6" y="4" width="2" height="1" fill="#FFD166" />
+            <rect x="8" y="4" width="3" height="1" fill="#FF8AA8" />
+            <rect x="1" y="5" width="4" height="1" fill="#8E63C9" />
+            <rect x="5" y="5" width="2" height="1" fill="#FFD166" />
+            <rect x="7" y="5" width="4" height="1" fill="#FF8AA8" />
+            <rect x="1" y="6" width="3" height="1" fill="#8E63C9" />
+            <rect x="4" y="6" width="2" height="1" fill="#FFD166" />
+            <rect x="6" y="6" width="5" height="1" fill="#FF8AA8" />
+            <rect x="1" y="7" width="2" height="1" fill="#8E63C9" />
+            <rect x="3" y="7" width="2" height="1" fill="#FFD166" />
+            <rect x="5" y="7" width="6" height="1" fill="#FF8AA8" />
+            <rect x="2" y="8" width="2" height="1" fill="#FFD166" />
+            <rect x="4" y="8" width="6" height="1" fill="#FF8AA8" />
+            <rect x="2" y="9" width="1" height="1" fill="#FFD166" />
+            <rect x="3" y="9" width="7" height="1" fill="#FF8AA8" />
+            <rect x="4" y="10" width="4" height="1" fill="#FF8AA8" />
+          </svg>
+          <span class="action-label">PLAY</span>
+          <span id="count-play" class="action-count">0/4</span>
+        </button>
+
+        <button id="btn-tray-care" class="action-btn" data-slot="care" type="button">
+          <!-- Mint Care Heart with White + -->
+          <svg width="26" height="24" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="1" width="3" height="1" fill="#3EA87A" />
+            <rect x="8" y="1" width="3" height="1" fill="#3EA87A" />
+            <rect x="1" y="2" width="2" height="1" fill="#3EA87A" />
+            <rect x="3" y="2" width="1" height="1" fill="#FFFDF9" />
+            <rect x="4" y="2" width="2" height="1" fill="#3EA87A" />
+            <rect x="7" y="2" width="4" height="1" fill="#3EA87A" />
+            <rect x="11" y="2" width="1" height="1" fill="#2B855E" />
+            <rect x="1" y="3" width="10" height="1" fill="#3EA87A" />
+            <rect x="11" y="3" width="1" height="1" fill="#2B855E" />
+            <rect x="1" y="4" width="5" height="1" fill="#3EA87A" />
+            <rect x="6" y="4" width="1" height="1" fill="#FFFDF9" />
+            <rect x="7" y="4" width="4" height="1" fill="#3EA87A" />
+            <rect x="11" y="4" width="1" height="1" fill="#2B855E" />
+            <rect x="1" y="5" width="4" height="1" fill="#3EA87A" />
+            <rect x="5" y="5" width="3" height="1" fill="#FFFDF9" />
+            <rect x="8" y="5" width="3" height="1" fill="#3EA87A" />
+            <rect x="11" y="5" width="1" height="1" fill="#2B855E" />
+            <rect x="2" y="6" width="4" height="1" fill="#3EA87A" />
+            <rect x="6" y="6" width="1" height="1" fill="#FFFDF9" />
+            <rect x="7" y="6" width="2" height="1" fill="#3EA87A" />
+            <rect x="9" y="6" width="2" height="1" fill="#2B855E" />
+            <rect x="3" y="7" width="4" height="1" fill="#3EA87A" />
+            <rect x="7" y="7" width="3" height="1" fill="#2B855E" />
+            <rect x="4" y="8" width="2" height="1" fill="#3EA87A" />
+            <rect x="6" y="8" width="3" height="1" fill="#2B855E" />
+            <rect x="5" y="9" width="1" height="1" fill="#3EA87A" />
+            <rect x="6" y="9" width="2" height="1" fill="#2B855E" />
+            <rect x="6" y="10" width="1" height="1" fill="#2B855E" />
+          </svg>
+          <span class="action-label">CARE</span>
+          <span id="count-care" class="action-count">0/4</span>
+        </button>
+        </section>
+      </div>
+
+      <!-- Bottom Bubblegum Pink CTA -->
+      <footer class="bottom-bar">
+        <button id="btn-scan-open" class="btn-primary" type="button">
+          <!-- Pixel Barcode Icon -->
+          <svg width="22" height="18" viewBox="0 0 14 10" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="2" height="10" fill="#4A344D" />
+            <rect x="3" y="0" width="1" height="10" fill="#4A344D" />
+            <rect x="5" y="0" width="2" height="10" fill="#4A344D" />
+            <rect x="8" y="0" width="1" height="10" fill="#4A344D" />
+            <rect x="10" y="0" width="1" height="10" fill="#4A344D" />
+            <rect x="12" y="0" width="2" height="10" fill="#4A344D" />
+          </svg>
+          <span id="scan-cta-label">SCAN TO HATCH</span>
+          <span id="scan-quota-pill" class="scan-quota-pill hidden">5/5</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- Scanner Modal -->
+    <div id="scan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="scan-modal-title" class="modal-title">BARCODE SCANNER</h2>
+          <div class="icon-actions">
+            <button id="btn-scan-torch" class="btn-chip hidden" type="button">FLASH OFF</button>
+            <button id="btn-scan-close" class="btn-chip" type="button">CLOSE</button>
+          </div>
+        </div>
+
+        <div class="camera-box">
+          <video id="scanner-video" playsinline muted></video>
+          <div class="camera-reticle">
+            <svg viewBox="0 0 64 40" shape-rendering="crispEdges" style="width:100%;height:100%;display:block;" aria-hidden="true">
+              <rect x="0" y="0" width="10" height="2" fill="#FFE066"/>
+              <rect x="0" y="0" width="2" height="10" fill="#FFE066"/>
+              <rect x="54" y="0" width="10" height="2" fill="#FFE066"/>
+              <rect x="62" y="0" width="2" height="10" fill="#FFE066"/>
+              <rect x="0" y="38" width="10" height="2" fill="#FFE066"/>
+              <rect x="0" y="30" width="2" height="10" fill="#FFE066"/>
+              <rect x="54" y="38" width="10" height="2" fill="#FFE066"/>
+              <rect x="62" y="30" width="2" height="10" fill="#FFE066"/>
+              <rect x="10" y="19" width="44" height="2" fill="#FFA8C2" opacity="0.75"/>
+            </svg>
+          </div>
+        </div>
+        <p id="scanner-status" class="camera-status">Initializing on-device scanner...</p>
+
+        <div class="input-row">
+          <input
+            id="manual-barcode"
+            class="text-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="Enter 12-13 digit barcode..."
+          />
+          <button id="btn-manual-submit" class="btn-chip active" type="button" style="padding: 0 12px;">
+            SCAN
+          </button>
+        </div>
+
+        <div>
+          <label for="sample-select" class="section-title" style="display: block;">
+            Sample Test Codes
+          </label>
+          <div class="input-row">
+            <select id="sample-select" class="select-input"></select>
+            <button id="btn-sample-use" class="btn-chip" type="button" style="padding: 0 10px;">USE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scan Result Confirmation Card -->
+    <div id="scan-result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scan-res-name">
+      <div class="modal-sheet" style="max-width:360px;">
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="scan-res-source" class="tray-badge">OFF</span>
+            <span id="scan-res-novel" class="info-pill hidden" style="background:var(--honey-gold);">NEW +10 XP</span>
+            <span id="scan-res-ms" class="info-pill hidden" style="background:var(--drink-bg);">0ms</span>
+          </div>
+          <button id="btn-scan-res-close" class="btn-chip" type="button">CLOSE</button>
+        </div>
+
+        <div class="scan-result-hero">
+          <div id="scan-res-icon-wrap" class="scan-result-icon-box"></div>
+          <div style="flex:1;min-width:0;">
+            <h2 id="scan-res-name" style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:17px;font-weight:700;color:var(--ink-plum);line-height:1.2;word-break:break-word;">Item Name</h2>
+            <p id="scan-res-meta" style="margin:3px 0 0;font-size:11.5px;color:var(--ink-muted);font-weight:600;"></p>
+            <p id="scan-res-flavor" style="margin:3px 0 0;font-size:12px;color:var(--ink-plum);line-height:1.3;"></p>
+          </div>
+        </div>
+
+        <div id="scan-res-pills" class="info-pills"></div>
+
+        <div id="scan-res-egg-banner" class="scan-egg-banner hidden">
+          <canvas id="scan-res-egg-canvas" width="48" height="48"></canvas>
+          <div style="flex:1;min-width:0;">
+            <div id="scan-res-egg-title" style="font-weight:700;font-size:13px;color:var(--ink-plum);">Bonus Egg found!</div>
+            <div id="scan-res-egg-sub" style="font-size:11.5px;color:var(--ink-muted);">Added to Basket</div>
+          </div>
+        </div>
+
+        <div id="scan-res-actions" class="input-row" style="flex-wrap:wrap;">
+          <button id="btn-scan-res-use" class="btn-primary" type="button" style="flex:1;min-width:110px;padding:10px 12px;font-size:11px;">USE NOW</button>
+          <button id="btn-scan-res-keep" class="btn-secondary" type="button" style="flex:1;min-width:110px;padding:10px 12px;font-size:11px;background:var(--care-bg);">KEEP IN TRAY</button>
+          <button id="btn-scan-res-replace" class="btn-secondary hidden" type="button" style="flex:1;min-width:110px;padding:10px 12px;font-size:11px;background:var(--feed-bg);">REPLACE ITEM</button>
+          <button id="btn-scan-res-again" class="btn-primary hidden" type="button" style="flex:1;min-width:110px;padding:10px 12px;font-size:11px;">SCAN AGAIN</button>
+          <button id="btn-scan-res-cancel" class="btn-chip hidden" type="button" style="padding:10px 12px;">CANCEL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Inventory Protection Modal -->
+    <div id="full-tray-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="full-tray-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="full-tray-title" class="modal-title">TRAY FULL</h2>
+          <button id="btn-full-cancel" class="btn-chip" type="button">CANCEL</button>
+        </div>
+        <p id="full-tray-desc" style="font-size: 13px; color: var(--ink-muted); margin: 0; line-height: 1.4;"></p>
+        <button id="btn-full-use-now" class="btn-primary" type="button" style="padding: 10px 14px; font-size: 11px;">
+          USE IMMEDIATELY
+        </button>
+        <p class="section-title" style="margin-top: 2px;">Or Replace Existing Item:</p>
+        <div id="full-tray-replace-list" class="tray-list"></div>
+      </div>
+    </div>
+
+    <!-- 6-Slot Egg Basket Modal -->
+    <div id="basket-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="basket-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="basket-modal-title" class="modal-title">EGG BASKET (0/6)</h2>
+          <button id="btn-basket-close" class="btn-chip" type="button">CLOSE</button>
+        </div>
+        <div id="basket-status-banner" class="basket-status-banner hidden">
+          <span id="basket-status-text" style="flex:1;"></span>
+          <button id="btn-basket-meadow" class="btn-chip active hidden" type="button" style="flex-shrink:0;">SEND TO MEADOW</button>
+        </div>
+        <p id="basket-hint" style="font-size: 12px; color: var(--ink-muted); margin: 0;">
+          Bonus eggs found during scans wait here until your Meadow is ready.
+        </p>
+        <div id="basket-list" class="egg-grid"></div>
+      </div>
+    </div>
+
+    <!-- Rehome Confirmation Modal -->
+    <div id="rehome-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rehome-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="rehome-modal-title" class="modal-title">REHOME EGG?</h2>
+          <button id="btn-rehome-cancel" class="btn-chip" type="button">CANCEL</button>
+        </div>
+        <p id="rehome-desc" style="font-size: 13px; color: var(--ink-plum); margin: 0; line-height: 1.45;"></p>
+        <div class="input-row">
+          <button id="btn-rehome-confirm" class="btn-secondary" type="button" style="background: #ffe0e3;">
+            CONFIRM REHOME
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basket Full Comparison Modal -->
+    <div id="basket-full-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="basket-full-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="basket-full-title" class="modal-title">BASKET FULL (6/6)</h2>
+          <button id="btn-basket-full-convert" class="btn-chip active" type="button">CONVERT +20 XP</button>
+        </div>
+        <p id="basket-full-desc" style="font-size: 12px; color: var(--ink-muted); margin: 0; line-height: 1.4;"></p>
+        <div id="basket-full-new-card" class="egg-grid"></div>
+        <p class="section-title" style="margin-top: 2px;">Or Rehome an Existing Egg to Make Room:</p>
+        <div id="basket-full-replace-list" class="egg-grid"></div>
+      </div>
+    </div>
+
+    <!-- Farewell / Send to Meadow Modal -->
+    <div id="meadow-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="meadow-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="meadow-modal-title" class="modal-title">SEND TO MEADOW</h2>
+          <button id="btn-meadow-cancel" class="btn-chip" type="button">NOT YET</button>
+        </div>
+        <div id="meadow-summary" class="section-box" style="font-size: 13px; line-height: 1.45;"></div>
+        <p style="font-size: 12px; color: var(--ink-muted); margin: 0;">
+          Your Adult specimen will be archived in your Pet Album, your tray items stay intact, and your next pet gains a <strong>+10% Legacy XP</strong> perk!
+        </p>
+        <button id="btn-confirm-meadow" class="btn-primary" type="button" style="padding: 11px 14px; font-size: 11px;">
+          SEND TO MEADOW
+        </button>
+      </div>
+    </div>
+
+    <!-- Mini-Game Results Modal -->
+    <div id="minigame-done-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mg-done-title">
+      <div class="modal-sheet" style="max-width:348px;text-align:center;">
+        <div class="modal-header" style="justify-content:center;gap:8px;">
+          <h2 id="mg-done-title" class="modal-title">Nice Catch!</h2>
+          <span id="mg-done-best-badge" class="info-pill hidden" style="background:var(--honey-gold);">NEW BEST!</span>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="mg-done-canvas" width="128" height="128" style="width:96px;height:96px;background:var(--bg-cream);border:3px solid var(--ink-plum);border-radius:12px;image-rendering:pixelated;"></canvas>
+        </div>
+        <div id="mg-done-stats" class="info-pills" style="justify-content:center;"></div>
+        <div id="mg-done-rewards" class="info-pills" style="justify-content:center;"></div>
+        <div class="input-row">
+          <button id="btn-mg-again" class="btn-primary" type="button" style="flex:1;padding:10px 12px;font-size:11px;">PLAY AGAIN</button>
+          <button id="btn-mg-done" class="btn-chip" type="button" style="padding:10px 16px;">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Morph Verification Modal -->
+    <div id="morph-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="morph-modal-title">
+      <div class="modal-sheet" style="max-width:348px;">
+        <div class="modal-header">
+          <h2 id="morph-modal-title" class="modal-title">READY TO MORPH?</h2>
+          <span id="morph-modal-stage" class="info-pill" style="background:var(--play-bg);">Stage 1 → 2</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:var(--bg-cream);border:2px solid var(--ink-plum);border-radius:10px;">
+          <canvas id="morph-preview-canvas" width="96" height="96" style="width:84px;height:84px;image-rendering:pixelated;"></canvas>
+          <span style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:16px;color:var(--ink-plum);">→</span>
+          <div style="width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper-white);border:2px dashed var(--ink-plum);border-radius:10px;">
+            <span style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:24px;color:var(--ink-plum);">?</span>
+            <span style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:9px;color:var(--ink-muted);">MYSTERY</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <span id="morph-trait-pill" class="info-pill">Bloom Trait</span>
+          <span id="morph-pure-pill" class="info-pill hidden" style="background:var(--honey-gold);">Pure Bloom!</span>
+        </div>
+        <p style="font-size:12px;color:var(--ink-muted);margin:0;text-align:center;line-height:1.4;">
+          Feeding or playing before morphing can still shift this trait.
+        </p>
+        <div class="input-row">
+          <button id="btn-morph-confirm" class="btn-primary" type="button" style="flex:1;padding:10px;font-size:11px;">MORPH NOW</button>
+          <button id="btn-morph-cancel" class="btn-chip" type="button" style="padding:10px 14px;">NOT YET</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Morph Celebration Modal -->
+    <div id="morph-done-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="morph-done-title">
+      <div class="modal-sheet" style="max-width:340px;text-align:center;">
+        <div class="modal-header" style="justify-content:center;">
+          <h2 id="morph-done-title" class="modal-title">MORPH COMPLETE!</h2>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="morph-done-canvas" width="128" height="128" style="width:112px;height:112px;background:var(--bg-cream);border:3px solid var(--ink-plum);border-radius:12px;image-rendering:pixelated;"></canvas>
+        </div>
+        <p id="morph-done-label" style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:18px;font-weight:600;margin:2px 0;color:var(--ink-plum);">Mochi · Bloom Teen</p>
+        <button id="btn-morph-done-close" class="btn-primary" type="button" style="padding:10px 14px;font-size:11px;">CONTINUE</button>
+      </div>
+    </div>
+
+    <!-- Graduation Farewell Celebration Modal -->
+    <div id="graduation-done-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="grad-done-title">
+      <div class="modal-sheet" style="max-width:348px;text-align:center;">
+        <div class="modal-header" style="justify-content:center;">
+          <h2 id="grad-done-title" class="modal-title">Mochi joined the Meadow!</h2>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="grad-done-canvas" width="128" height="128" style="width:108px;height:108px;background:var(--bg-cream);border:3px solid var(--ink-plum);border-radius:12px;image-rendering:pixelated;"></canvas>
+        </div>
+        <p id="grad-done-label" style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:17px;font-weight:600;margin:2px 0;color:var(--ink-plum);">Pure Bloom</p>
+        <div class="info-pills" style="justify-content:center;">
+          <span id="grad-done-day" class="info-pill">DAY 1</span>
+          <span class="info-pill" style="background:var(--care-bg);">+10% LEGACY XP ACTIVE</span>
+        </div>
+        <p style="font-size:12px;color:var(--ink-muted);margin:0;">
+          Your unused tray items and Egg Basket are safe.
+        </p>
+        <div class="input-row">
+          <button id="btn-grad-visit" class="btn-primary" type="button" style="flex:1;padding:10px;font-size:10.5px;">VISIT IN MEADOW</button>
+          <button id="btn-grad-next" class="btn-chip" type="button" style="padding:10px 14px;">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hatch Welcome Modal -->
+    <div id="hatch-done-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hatch-done-title">
+      <div class="modal-sheet" style="max-width:348px;text-align:center;">
+        <div class="modal-header" style="justify-content:center;">
+          <h2 id="hatch-done-title" class="modal-title">Mochi hatched!</h2>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="hatch-done-canvas" width="128" height="128" style="width:108px;height:108px;background:var(--bg-cream);border:3px solid var(--ink-plum);border-radius:12px;image-rendering:pixelated;"></canvas>
+        </div>
+        <div id="hatch-done-pills" class="info-pills" style="justify-content:center;"></div>
+        <div class="input-row">
+          <button id="btn-hatch-done-hi" class="btn-primary" type="button" style="flex:1;padding:10px 14px;font-size:11px;">SAY HI!</button>
+          <button id="btn-hatch-done-rename" class="btn-chip" type="button" style="padding:10px 14px;">RENAME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PET INFO Slide-Up Drawer (Current Pet Only) -->
+    <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="info-modal-title" class="modal-title">PET INFO</h2>
+          <button id="btn-info-close" class="btn-chip" type="button">CLOSE</button>
+        </div>
+
+        <div class="info-pills">
+          <span id="info-day" class="info-pill">DAY 1</span>
+          <span id="info-tier" class="info-pill" style="background: var(--play-bg);">POD</span>
+          <span id="info-mood" class="info-pill">DORMANT</span>
+          <span id="info-xp" class="info-pill">XP 0</span>
+          <span id="info-legacy" class="info-pill hidden" style="background: var(--honey-gold);">+10% LEGACY</span>
+        </div>
+
+        <div id="info-evo-summary" style="font-size: 13px; color: var(--ink-muted);"></div>
+        <div id="info-evo-strip" class="evo-strip hidden"></div>
+
+        <!-- 5 Needs -->
+        <div class="section-box">
+          <h3 class="section-title">PET NEEDS</h3>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Hunger</span>
+            <div class="stat-track"><div id="need-hunger" class="stat-fill" style="width: 85%; background: #ffc04d;"></div></div>
+            <span id="need-hunger-val" class="stat-val">85</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Thirst</span>
+            <div class="stat-track"><div id="need-thirst" class="stat-fill" style="width: 85%; background: #6ecbf5;"></div></div>
+            <span id="need-thirst-val" class="stat-val">85</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Happy</span>
+            <div class="stat-track"><div id="need-happiness" class="stat-fill" style="width: 85%; background: #6be0b5;"></div></div>
+            <span id="need-happiness-val" class="stat-val">85</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Clean</span>
+            <div class="stat-track"><div id="need-cleanliness" class="stat-fill" style="width: 90%; background: #e6d5ff;"></div></div>
+            <span id="need-cleanliness-val" class="stat-val">90</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Energy</span>
+            <div class="stat-track"><div id="need-energy" class="stat-fill" style="width: 90%; background: #ffd166;"></div></div>
+            <span id="need-energy-val" class="stat-val">90</span>
+          </div>
+        </div>
+
+        <!-- 4 DNA Bars -->
+        <div class="section-box">
+          <h3 class="section-title">DNA PROFILE</h3>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">SUGAR</span>
+            <div class="stat-track"><div id="dna-sugar" class="stat-fill" style="width: 0%; background: #ffc04d;"></div></div>
+            <span id="dna-sugar-val" class="stat-val">0</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">PROTEIN</span>
+            <div class="stat-track"><div id="dna-protein" class="stat-fill" style="width: 0%; background: #ff7a85;"></div></div>
+            <span id="dna-protein-val" class="stat-val">0</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">FRESH</span>
+            <div class="stat-track"><div id="dna-fresh" class="stat-fill" style="width: 0%; background: #6be0b5;"></div></div>
+            <span id="dna-fresh-val" class="stat-val">0</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">SYNTH</span>
+            <div class="stat-track"><div id="dna-synth" class="stat-fill" style="width: 0%; background: #6ecbf5;"></div></div>
+            <span id="dna-synth-val" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <!-- Daily Scans, Cooldowns & Wellness -->
+        <div class="section-box">
+          <h3 id="info-scans-title" class="section-title">DAILY SCANS (0 / 5)</h3>
+          <div id="info-cooldown-list" style="font-size: 12px; color: var(--ink-muted); line-height: 1.45;">
+            No barcodes on 48h cooldown yet.
+          </div>
+          <p id="info-wellness-tip" style="font-size: 12px; color: var(--ink-muted); margin: 6px 0 0; line-height: 1.4;">
+            <strong>Wellness:</strong> Low needs for 6h+ can cause a gentle cold (cure with a scanned CARE item or rest). 3+ sugary treats/day can cause a tummy ache (soothe with DRINK or rest).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="settings-modal-title" class="modal-title">SETTINGS</h2>
+          <button id="btn-settings-close" class="btn-chip" type="button">CLOSE</button>
+        </div>
+
+        <div class="section-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong style="font-size:14px;">Sound Effects (SFX)</strong>
+            <div style="font-size:12px;color:var(--ink-muted);">Retro chiptune chimes</div>
+          </div>
+          <button id="btn-sound" class="btn-chip active" type="button" style="padding:7px 14px;">SFX ON</button>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title" style="margin-bottom:6px;">LOCATIONS</h3>
+          <div id="locations-grid" class="locations-grid"></div>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title" style="margin-bottom:4px;">SKY &amp; MOON</h3>
+          <div id="info-sky-readout" style="font-size: 12.5px; color: var(--ink-plum);"></div>
+        </div>
+
+        <div class="section-box">
+          <h3 class="section-title" style="margin-bottom:4px;">CREDITS &amp; DATA HYGIENE</h3>
+          <p style="font-size: 12px; color: var(--ink-muted); margin: 0; line-height: 1.45;">
+            <strong id="about-app-title" style="color: var(--ink-plum);">SPECIMEN_LAB_DEV</strong> ·
+            <span id="about-studio">Sporadically Intelligent Development</span><br />
+            Camera decoding is 100% on-device. Product data ©
+            <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" style="color: #4da6e0;">Open Food Facts</a>,
+            <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" style="color: #4da6e0;">Open Beauty Facts</a>, and
+            <a href="https://world.openproductsfacts.org" target="_blank" rel="noopener noreferrer" style="color: #4da6e0;">Open Products Facts</a>
+            contributors,
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer" style="color: #4da6e0;">ODbL 1.0</a>.
+          </p>
+        </div>
+
+        <details id="dev-tools-details" class="section-box hidden">
+          <summary class="section-title" style="cursor:pointer;margin:0;">DEV TOOLS</summary>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+            <button id="btn-test-grad" class="btn-secondary hidden" type="button">+1 Sample Grad (Test)</button>
+            <button id="btn-test-grad-fx" class="btn-secondary hidden" type="button">Preview Graduation FX (Test)</button>
+            <button id="btn-test-mood" class="btn-secondary hidden" type="button">Cycle Mood (Test)</button>
+            <button id="btn-test-unwell" class="btn-secondary hidden" type="button">Toggle Unwell (Test)</button>
+            <button id="btn-test-archetype" class="btn-secondary hidden" type="button">Cycle Archetype (Test)</button>
+            <button id="btn-test-weather" class="btn-secondary hidden" type="button">Cycle Weather (Test)</button>
+            <button id="btn-test-time" class="btn-secondary hidden" type="button">Cycle Time of Day (Test)</button>
+            <button id="btn-test-season" class="btn-secondary hidden" type="button">Cycle Season (Test)</button>
+            <button id="btn-test-moon" class="btn-secondary hidden" type="button">Cycle Moon Phase (Test)</button>
+            <button id="btn-test-egg" class="btn-secondary hidden" type="button">+1 Egg (Test)</button>
+            <button id="btn-test-morph" class="btn-secondary hidden" type="button">+1 Day / +150 XP (Test)</button>
+            <button id="btn-test-morph-fx" class="btn-secondary hidden" type="button">Preview Morph FX (Test)</button>
+            <button id="btn-test-hatch-fx" class="btn-secondary hidden" type="button">Preview Hatch FX (Test)</button>
+            <button id="btn-test-cryo" class="btn-secondary" type="button">Simulate Cryo-Sleep (Test)</button>
+            <button id="btn-test-unlock" class="btn-secondary" type="button">Simulate Unlock: OFF</button>
+            <div style="border-top:2px dashed #e2d4e6;padding-top:8px;margin-top:2px;display:flex;flex-direction:column;gap:6px;">
+              <button id="btn-field-test-toggle" class="btn-secondary" type="button">Field-Test Mode: OFF</button>
+              <div id="field-test-summary" style="font-size:12px;color:var(--ink-muted);">0 scans · 0 hits · 0 unlisted · avg 0ms</div>
+              <div class="input-row">
+                <button id="btn-field-test-copy" class="btn-chip" type="button" style="flex:1;padding:6px;">COPY LOG</button>
+                <button id="btn-field-test-clear" class="btn-chip" type="button" style="flex:1;padding:6px;">CLEAR LOG</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <button id="btn-reset-save" class="btn-secondary" type="button" style="background: #ffe0e3;">
+          Reset Save / New Egg
+        </button>
+      </div>
+    </div>
+
+    <!-- Living Meadow Sanctuary Screen -->
+    <section id="meadow-screen" class="meadow-screen hidden" aria-label="The Meadow Sanctuary">
+      <div class="app-shell">
+        <header class="top-bar">
+          <span id="meadow-pet-count" class="btn-chip" style="cursor:default;background:var(--bg-cream);">0 PETS</span>
+          <span class="specimen-label" style="font-size:17px;">THE MEADOW</span>
+          <button id="btn-meadow-settings" class="btn-chip icon-square" type="button" aria-label="Settings">
+            <svg width="20" height="20" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="6" y="0" width="3" height="2" fill="#6E5475"/>
+              <rect x="2" y="2" width="2" height="1" fill="#6E5475"/>
+              <rect x="6" y="2" width="3" height="1" fill="#6E5475"/>
+              <rect x="11" y="2" width="2" height="1" fill="#6E5475"/>
+              <rect x="2" y="3" width="11" height="1" fill="#6E5475"/>
+              <rect x="3" y="4" width="9" height="1" fill="#6E5475"/>
+              <rect x="3" y="5" width="3" height="1" fill="#6E5475"/>
+              <rect x="9" y="5" width="3" height="1" fill="#6E5475"/>
+              <rect x="0" y="6" width="5" height="3" fill="#6E5475"/>
+              <rect x="10" y="6" width="5" height="3" fill="#6E5475"/>
+              <rect x="3" y="9" width="3" height="1" fill="#6E5475"/>
+              <rect x="9" y="9" width="3" height="1" fill="#6E5475"/>
+              <rect x="3" y="10" width="9" height="1" fill="#6E5475"/>
+              <rect x="2" y="11" width="11" height="1" fill="#6E5475"/>
+              <rect x="2" y="12" width="2" height="1" fill="#6E5475"/>
+              <rect x="6" y="12" width="3" height="1" fill="#6E5475"/>
+              <rect x="11" y="12" width="2" height="1" fill="#6E5475"/>
+              <rect x="6" y="13" width="3" height="2" fill="#6E5475"/>
+            </svg>
+          </button>
+        </header>
+
+        <div id="meadow-stage" class="meadow-stage">
+          <canvas id="meadow-habitat-canvas" width="90" height="140" style="z-index:1;"></canvas>
+          <canvas id="meadow-pet-canvas" width="360" height="560" style="z-index:2;"></canvas>
+          <button id="btn-meadow-back" class="meadow-chip" type="button">◂ MY PET</button>
+        </div>
+
+        <p id="meadow-hint-text" style="font-size: 12px; color: var(--ink-muted); text-align: center; margin: 0;">
+          Drag to pan · Tap a pet for Keepsake Card
+        </p>
+
+        <footer id="meadow-footer-bar" class="bottom-bar" style="display:flex;gap:8px;align-items:stretch;">
+          <button id="btn-meadow-left" class="btn-chip" type="button" aria-label="Pan Left" style="padding:0 14px;font-size:14px;">‹</button>
+          <button id="btn-roster-open" class="btn-primary" type="button" style="flex:1;">ROSTER (0)</button>
+          <button id="btn-meadow-right" class="btn-chip" type="button" aria-label="Pan Right" style="padding:0 14px;font-size:14px;">›</button>
+        </footer>
+
+        <div id="meadow-preview-bar" class="meadow-preview-bar hidden">
+          <span style="flex:1;min-width:0;">PREVIEW MODE · UNLOCK FULL MEADOW</span>
+          <button id="btn-meadow-preview-back" class="btn-chip" type="button">BACK</button>
+          <button id="btn-meadow-unlock" class="btn-chip active" type="button">UNLOCK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keepsake Card Modal -->
+    <div id="keepsake-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keepsake-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="keepsake-title" class="modal-title">KEEPSAKE CARD</h2>
+          <button id="btn-keepsake-close" class="btn-chip" type="button">CLOSE</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <canvas id="keepsake-canvas" width="128" height="128" style="width:96px;height:96px;background:var(--bg-cream);border:3px solid var(--ink-plum);border-radius:10px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+          <div style="flex:1;min-width:0;">
+            <button id="keepsake-name" class="keepsake-name-btn" type="button" aria-label="Rename archived specimen">
+              <span id="keepsake-name-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Mochi</span>
+              <svg width="14" height="14" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" style="flex-shrink:0;">
+                <rect x="8" y="0" width="3" height="1" fill="#4A344D"/>
+                <rect x="7" y="1" width="1" height="1" fill="#4A344D"/>
+                <rect x="8" y="1" width="3" height="2" fill="#FFA8C2"/>
+                <rect x="11" y="1" width="1" height="3" fill="#4A344D"/>
+                <rect x="6" y="2" width="1" height="1" fill="#4A344D"/>
+                <rect x="7" y="2" width="1" height="1" fill="#FFFDF9"/>
+                <rect x="8" y="3" width="2" height="1" fill="#FFFDF9"/>
+                <rect x="10" y="3" width="1" height="2" fill="#4A344D"/>
+                <rect x="5" y="3" width="1" height="1" fill="#4A344D"/>
+                <rect x="6" y="3" width="2" height="2" fill="#FFD166"/>
+                <rect x="4" y="4" width="1" height="1" fill="#4A344D"/>
+                <rect x="5" y="4" width="3" height="2" fill="#FFD166"/>
+                <rect x="8" y="4" width="2" height="2" fill="#4A344D"/>
+                <rect x="3" y="5" width="1" height="1" fill="#4A344D"/>
+                <rect x="4" y="5" width="3" height="2" fill="#FFD166"/>
+                <rect x="7" y="6" width="2" height="1" fill="#4A344D"/>
+                <rect x="2" y="6" width="1" height="2" fill="#4A344D"/>
+                <rect x="3" y="6" width="2" height="2" fill="#FFE8C2"/>
+                <rect x="5" y="7" width="2" height="1" fill="#4A344D"/>
+                <rect x="1" y="8" width="1" height="2" fill="#4A344D"/>
+                <rect x="2" y="8" width="2" height="1" fill="#FFE8C2"/>
+                <rect x="4" y="8" width="2" height="1" fill="#4A344D"/>
+                <rect x="1" y="10" width="2" height="1" fill="#4A344D"/>
+                <rect x="2" y="9" width="2" height="1" fill="#4A344D"/>
+              </svg>
+            </button>
+            <p id="keepsake-path" style="margin:3px 0;font-size:12px;color:var(--ink-muted);"></p>
+            <div class="info-pills" style="margin-top:4px;">
+              <span id="keepsake-pure" class="info-pill hidden" style="background:var(--honey-gold);">PURE RESONANCE</span>
+              <span id="keepsake-legacy" class="info-pill" style="background:var(--care-bg);">+10% LEGACY</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="keepsake-meta" class="section-box" style="font-size:12px;color:var(--ink-muted);line-height:1.45;"></div>
+        <div id="keepsake-evo-strip" class="evo-strip"></div>
+
+        <div class="input-row">
+          <button id="btn-keepsake-pin" class="btn-secondary" type="button">PIN TO MEADOW</button>
+          <button id="btn-keepsake-receipt" class="btn-secondary" type="button" disabled title="Available in Phase 3">SAVE RECEIPT PNG</button>
+        </div>
+        <button id="btn-keepsake-remove" class="btn-secondary hidden" type="button" style="background:#ffe0e3;">REMOVE FROM ALBUM</button>
+      </div>
+    </div>
+
+    <!-- Roster Drawer Modal -->
+    <div id="roster-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roster-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="roster-title" class="modal-title">MEADOW ROSTER</h2>
+          <div class="icon-actions">
+            <button id="btn-roster-sort" class="btn-chip" type="button">RECENT</button>
+            <button id="btn-roster-close" class="btn-chip" type="button">CLOSE</button>
+          </div>
+        </div>
+        <div id="roster-free-banner" class="roster-free-banner hidden">
+          <span style="font-size:12px;font-weight:700;color:var(--ink-plum);">Living Meadow Pack</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-meadow-preview" class="btn-chip" type="button">Preview Living Meadow</button>
+            <button id="btn-open-unlock" class="btn-chip active" type="button">Unlock Pack</button>
+          </div>
+        </div>
+        <div id="roster-list" class="egg-grid"></div>
+      </div>
+    </div>
+
+    <!-- Meadow Pack Unlock Modal -->
+    <div id="unlock-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+      <div class="modal-sheet" style="max-width:356px;">
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <h2 id="unlock-modal-title" class="modal-title">Meadow Pack</h2>
+            <span id="unlock-price-badge" class="info-pill" style="background:var(--honey-gold);">£4.99 · One-Time</span>
+          </div>
+          <button id="btn-unlock-close" class="btn-chip" type="button">NOT NOW</button>
+        </div>
+        <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-plum);line-height:1.5;">
+          <li>Full interactive roaming Meadow (pan, tap, pin, hide/show)</li>
+          <li>3 extra locations: Seaside Cove, Pine Camp &amp; Cosy Balcony</li>
+          <li>All past &amp; future graduated pets automatically included</li>
+          <li>No ads, no subscriptions — core care &amp; scanning stay free</li>
+        </ul>
+        <p id="unlock-billing-note" class="hidden" style="margin:0;font-size:12px;color:var(--ink-muted);background:var(--bg-cream);border:2px solid var(--ink-plum);border-radius:8px;padding:7px 9px;"></p>
+        <button id="btn-unlock-buy" class="btn-primary" type="button" style="padding:11px 14px;font-size:12px;">
+          UNLOCK · £4.99
+        </button>
+        <button id="btn-unlock-restore" class="btn-chip" type="button" style="align-self:center;padding:6px 12px;">
+          Restore Purchases
+        </button>
+      </div>
+    </div>
+
+    <!-- Rename Specimen Modal -->
+    <div id="rename-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+      <div class="modal-sheet" style="max-width:340px;">
+        <div class="modal-header">
+          <h2 id="rename-modal-title" class="modal-title">RENAME SPECIMEN</h2>
+        </div>
+        <input
+          id="rename-input"
+          class="text-input"
+          type="text"
+          maxlength="16"
+          placeholder="Enter cozy name..."
+          autocomplete="off"
+        />
+        <p style="font-size:11px;color:var(--ink-muted);margin:0;">
+          Up to 16 chars (letters, numbers, spaces, ' or -). Leave blank to restore default.
+        </p>
+        <div class="input-row">
+          <button id="btn-rename-save" class="btn-chip active" type="button" style="flex:1;padding:8px;">SAVE</button>
+          <button id="btn-rename-shuffle" class="btn-chip" type="button" style="flex:1;padding:8px;">SHUFFLE</button>
+          <button id="btn-rename-cancel" class="btn-chip" type="button" style="flex:1;padding:8px;">CANCEL</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
